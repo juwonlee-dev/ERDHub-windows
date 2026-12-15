@@ -34,7 +34,13 @@ fn main() {
                 let _ = w.set_focus();
             }
         }))
-        .plugin(tauri_plugin_opener::init())
+        // 플러그인이 모든 페이지에 넣는 링크 가로채기 스크립트는 IPC가 필요해 원격 페이지에서 실패한다.
+        // 새 창 링크는 on_new_window가 처리하므로 끈다
+        .plugin(
+            tauri_plugin_opener::Builder::new()
+                .open_js_links_on_click(false)
+                .build(),
+        )
         .setup(|app| {
             // 첫 화면은 앱에 든 연결 확인 페이지(dist/index.html). 서버에 닿으면 서비스로 넘어간다
             open_window(app.handle(), "main", WebviewUrl::App("index.html".into()))?;
